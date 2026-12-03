@@ -410,6 +410,9 @@
     .train-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .note { font-size: 12px; color: var(--muted); padding: 5px 10px; background: var(--card2); border-radius: 6px; border: 1px solid var(--border); }
 
+    .bus-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bus-note .ext-link { flex-shrink: 0; white-space: nowrap; }
+
     /* ── 縦画面（スマホ）: 幅1100pxで縦に積み、画面幅に合わせてzoom。縦スクロール ──
        iOSの文字自動拡大は止め、縮小表示（約0.35倍）でも読めるよう文字サイズを明示する */
     html.portrait, html.portrait body { height: auto; }
@@ -1234,7 +1237,7 @@ function getBusContext(date) {
   return { table: BUS_TSUDA_SCHED_REGULAR[type], label: `通常ダイヤ・${typeLabel}` };
 }
 
-function getNextBuses(n = 2) {
+function getNextBuses(n = 3) {
   const now = new Date();
   const curH = now.getHours();
   const curM = now.getMinutes();
@@ -1259,14 +1262,17 @@ function getNextBuses(n = 2) {
   return { ctx, buses: upcoming };
 }
 
+// 大学公式バスダイヤ（PDF）
+const BUS_LINK = '<a class="ext-link" href="https://kmsk.is.it-chiba.ac.jp/portal/whole/gakubu/bus_schedule.pdf" target="_blank" rel="noopener">バスダイヤ</a>';
+
 function renderBus() {
-  const { ctx, buses } = getNextBuses(2);
+  const { ctx, buses } = getNextBuses(3);
 
   if (ctx.closed) {
     document.getElementById('busCard').innerHTML = `
       <div class="card-title"><i data-lucide="bus"></i> 大学バス（津田沼発 → 新習志野行）</div>
       <div style="color:var(--muted);font-size:14px;padding:6px 0">本日は運休です</div>
-      <div class="note">${ctx.label}</div>
+      <div class="note bus-note"><span>${ctx.label}</span>${BUS_LINK}</div>
     `;
     return;
   }
@@ -1274,7 +1280,7 @@ function renderBus() {
     document.getElementById('busCard').innerHTML = `
       <div class="card-title"><i data-lucide="bus"></i> 大学バス（津田沼発 → 新習志野行）</div>
       <div style="color:var(--muted);font-size:14px;padding:6px 0">運行情報が確認できません</div>
-      <div class="note">${ctx.label}</div>
+      <div class="note bus-note"><span>${ctx.label}</span>${BUS_LINK}</div>
     `;
     return;
   }
@@ -1282,7 +1288,7 @@ function renderBus() {
     document.getElementById('busCard').innerHTML = `
       <div class="card-title"><i data-lucide="bus"></i> 大学バス（津田沼発 → 新習志野行）</div>
       <div style="color:var(--accent2);font-size:16px;padding:6px 0;font-weight:700"><i data-lucide="triangle-alert"></i> バスダイヤを更新してください</div>
-      <div class="note">9/16までのダイヤしか登録されていません</div>
+      <div class="note bus-note"><span>9/16までのダイヤしか登録されていません</span>${BUS_LINK}</div>
     `;
     return;
   }
@@ -1291,7 +1297,7 @@ function renderBus() {
     document.getElementById('busCard').innerHTML = `
       <div class="card-title"><i data-lucide="bus"></i> 大学バス（津田沼発 → 新習志野行）— ${ctx.label}</div>
       <div style="color:var(--muted);font-size:14px;padding:6px 0">本日の運行は終了しました</div>
-      <div class="note">${ctx.label}</div>
+      <div class="note bus-note"><span>${ctx.label}</span>${BUS_LINK}</div>
     `;
     return;
   }
@@ -1310,7 +1316,7 @@ function renderBus() {
   document.getElementById('busCard').innerHTML = `
     <div class="card-title"><i data-lucide="bus"></i> 大学バス（津田沼発 → 新習志野行）— ${ctx.label}</div>
     <div class="train-list">${rows}</div>
-    <div class="note">${ctx.label}</div>
+    <div class="note bus-note"><span>${ctx.label}</span>${BUS_LINK}</div>
   `;
 }
 
